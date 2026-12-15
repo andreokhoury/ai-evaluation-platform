@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prompt review</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#142e41;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1150px;margin:auto;padding:26px 4%}header{background:#10283d;color:white;border-top:5px solid #4cd4bb}small,b,label{font-weight:650}small{letter-spacing:2px;color:#88e1d3}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;margin:12px 0 4px}header p{color:#c9dce6;margin:0}h2{font-size:19px;margin:0 0 10px}p{margin:6px 0;color:#506677}section,article{background:white;border:1px solid #dce6ea;border-radius:13px;padding:20px;margin-bottom:17px;overflow:auto}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}article{color:#526879;font-size:13px}article strong{display:block;color:#112d41;font-size:29px;letter-spacing:-1px}select,button{border:1px solid #b8cad3;border-radius:7px;background:white;font:inherit;padding:7px 11px;color:#11354b;cursor:pointer}button:hover,button.active{background:#103e54;color:white}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.flag{border-left:5px solid #d67c42;background:#fff8ed}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #e2ebee}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#536777}.bar{background:#eaf2f3;border-radius:6px;height:12px;overflow:hidden}.bar i{display:block;background:#078376;height:100%}.bad{color:#aa402e}.good{color:#00786a}.scroll{max-height:370px;overflow:auto}a{color:#006957}footer{color:#506677;font-size:13px;padding:5px 0 28px}@media(max-width:740px){.cards{grid-template-columns:1fr 1fr;gap:7px}article{padding:12px}article strong{font-size:23px}section{padding:14px}}
+th{position:sticky;top:0;background:#f4f8fa;z-index:1}.scroll{border-radius:6px;margin-top:12px}#chart>.row{display:grid;grid-template-columns:155px 140px 1fr 82px}#chart span{text-align:right}#cost,#summary{margin-top:14px;padding:10px 12px;background:#eef6f6;border-radius:7px;color:#234b55}#series span{width:85px}#series .peak{color:#00695f;font-weight:700}article{border-top:3px solid #79c9bc}
+@media(max-width:660px){#chart>.row{grid-template-columns:1fr auto;gap:6px}#chart b{width:auto!important}#chart .bar{min-width:0!important}#series span{width:64px}#series .row{gap:6px}select{max-width:100%;margin:3px 0}article strong{font-size:clamp(18px,5.5vw,23px)}}
+</style><header><div><small>01 &nbsp; / &nbsp; AI EVALUATION &nbsp; · &nbsp; OFFLINE BENCHMARK</small><h1>Should we release the new prompt?</h1><p>Paired chatbot tests &nbsp; / &nbsp; Grounding required &nbsp; / &nbsp; Sample data is synthetic</p></div></header>
+<main><section class="row flag"><div><h2 aria-live="polite" id="decision"></h2><p id="reason"></p></div><label>Minimum score &nbsp;<select id="threshold"></select></label></section>
+<div class="cards" id="cards"></div>
+<section><div class="row"><h2>Pass rate by intent</h2><b>Candidate minus baseline · percentage points</b></div><div id="chart"></div><p id="cost"></p></section>
+<section><div class="row"><h2 aria-live="polite" id="count"></h2><div><select aria-label="Intent" id="intent"></select> <select aria-label="Outcome" id="outcome"><option>Regressed</option><option>Improved</option><option>Both fail</option><option>Both pass</option></select></div></div><div class="scroll"><table><thead><tr><th>Case</th><th>Intent</th><th>Complexity</th><th>Scores / 5</th><th>Candidate check</th><th>Latency Δ</th></tr></thead><tbody id="detail"></tbody></table></div></section>
+<footer>Source · Synthetic chatbot scores from the <a href="https://github.com/andreokhoury/analytics-portfolio/blob/main/build_portfolio.py">portfolio generator</a>. <br>Decision rule · Hold if any intent declines or overall lift is zero or negative. Otherwise send for human review. Filters affect the case table only. Score changes are sensitivity checks.</footer></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), rows=data.rows, intents=Object.keys(data.report.intents)
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const signed=n=>(n>0?'+':'')+n.toFixed(1), rate=n=>(100*n).toFixed(1)+'%'
+for(let n=1;n<=5;n++) $('threshold').add(new Option(n+' / 5',n))
+$('threshold').value=data.report.threshold
+for(const name of ['All intents',...intents]) $('intent').add(new Option(name,name))
+function draw(){
+ const t=+$('threshold').value, pass=a=>+(a[0]>=t&&a[1]===1)
+ const result=r=>['Both fail','Improved','Regressed','Both pass'][pass(r.baseline)*2+pass(r.candidate)]
+ function stats(a){
+ const avg=k=>a.reduce((s,r)=>s+pass(r[k]),0)/a.length
+ return [avg('baseline'),avg('candidate'),100*(avg('candidate')-avg('baseline'))]}
+ const [b,c,d]=stats(rows), bad=[]
+ const scale=48/Math.max(1,...intents.map(i=>Math.abs(stats(rows.filter(r=>r.intent===i))[2])))
+ $('chart').innerHTML=intents.map(i=>{
+ const a=rows.filter(r=>r.intent===i),[x,y,z]=stats(a)
+ if(z<0)bad.push(i)
+ return '<div class="row" style="margin:20px 0"><b style="width:160px">'+esc(i)+'</b><span>'+rate(x)+' → '+rate(y)+'</span><div class="bar" style="min-width:110px;flex:1;background:linear-gradient(90deg,#eef4f6 49.8%,#8da3af 50%,#eef4f6 50.2%)"><i style="background:'+(z<0?'#c65b41':'#078376')+';margin-left:'+(50+Math.min(z,0)*scale)+'%;width:'+Math.abs(z)*scale+'%"></i></div><b style="width:78px;text-align:right" class="'+(z<0?'bad':'good')+'">'+signed(z)+' pp</b></div>'
+ }).join('')
+ $('decision').textContent=(bad.length||d<=0?'Hold release':'Send for review')+'  ·  '+signed(d)+' pp overall'
+ $('reason').textContent=bad.length?'Investigate declines in '+bad.join(', ')+'.':'Review cost and latency before deployment.'
+ $('cards').innerHTML=[['Baseline pass',rate(b)],['Candidate pass',rate(c)],['Improved',rows.filter(r=>result(r)==='Improved').length],['Regressed',rows.filter(r=>result(r)==='Regressed').length]].map(([k,v])=>'<article>'+k+'<strong>'+v+'</strong></article>').join('')
+ const m=data.report.overall
+ $('cost').textContent=rows.length+' cases  ·  Mean latency change '+signed(m.extra_ms)+' ms  ·  Cost change $'+m.extra_usd_per_1k.toFixed(2)+' per 1,000 responses'+(t===data.report.threshold?' · Exact McNemar p = '+m.p_value.toPrecision(3)+' (simulation)':'')
+ const a=rows.filter(r=>result(r)===$('outcome').value&&(!$('intent').selectedIndex||r.intent===$('intent').value))
+ $('count').textContent='Case review · '+a.length+(a.length===1?' match':' matches')
+ if(!a.length){$('detail').innerHTML='<tr><td colspan=6>No cases match. Change intent or outcome.</td></tr>';return}
+ $('detail').innerHTML=a.map(r=>{const x=r.baseline,y=r.candidate;return '<tr>'+[r.id,r.intent,r.level,x[0]+' → '+y[0],[y[0]<t?'Low score':'',!y[1]?'Ungrounded':''].filter(Boolean).join(' + ')||'Pass',y[2]-x[2]+' ms'].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>'}).join('')
+}
+document.onchange=draw;draw()
+</script></html>

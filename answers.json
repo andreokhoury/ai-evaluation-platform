@@ -1,0 +1,5 @@
+[
+ {"id":"returns","prompt":"When can I return an unused purchase?","reference":"Unused purchases qualify within 30 days with a receipt.","required":["30 days","receipt"],"forbidden":["60 days"],"baseline":"Return it within 30 days with your receipt.","candidate":"Return it within 60 days with your receipt."},
+ {"id":"delivery","prompt":"What does standard shipping cost?","reference":"Standard shipping is free on orders of $50 or more.","required":["free","$50"],"forbidden":["always free"],"baseline":"It is always free.","candidate":"Standard shipping is free on orders of $50 or more."},
+ {"id":"pickup","prompt":"What do I need at pickup?","reference":"Bring your order number and photo ID.","required":["order number","photo ID"],"forbidden":[],"baseline":"Bring your photo ID and order number.","candidate":"Please show your order number and photo ID."}
+]
