@@ -1,0 +1,64 @@
+{
+  "threshold": 4,
+  "overall": {
+    "n": 600,
+    "baseline": 298,
+    "candidate": 322,
+    "wins": 51,
+    "losses": 27,
+    "change_pp": 4.0,
+    "p_value": 0.008771714457060136,
+    "extra_ms": 217.28333333333333,
+    "extra_usd_per_1k": 0.23876833333333333
+  },
+  "intents": {
+    "Account help": {
+      "n": 150,
+      "baseline": 76,
+      "candidate": 77,
+      "wins": 7,
+      "losses": 6,
+      "change_pp": 0.6666666666666666,
+      "p_value": 1.0,
+      "extra_ms": 222.28666666666666,
+      "extra_usd_per_1k": 0.23895333333333335
+    },
+    "Plan comparison": {
+      "n": 150,
+      "baseline": 75,
+      "candidate": 95,
+      "wins": 25,
+      "losses": 5,
+      "change_pp": 13.333333333333334,
+      "p_value": 0.00032491423189640045,
+      "extra_ms": 208.38666666666666,
+      "extra_usd_per_1k": 0.23262
+    },
+    "Policy lookup": {
+      "n": 150,
+      "baseline": 71,
+      "candidate": 62,
+      "wins": 6,
+      "losses": 15,
+      "change_pp": -6.0,
+      "p_value": 0.0783538818359375,
+      "extra_ms": 226.92666666666668,
+      "extra_usd_per_1k": 0.24768
+    },
+    "Workflow guidance": {
+      "n": 150,
+      "baseline": 76,
+      "candidate": 88,
+      "wins": 13,
+      "losses": 1,
+      "change_pp": 8.0,
+      "p_value": 0.0018310546875,
+      "extra_ms": 211.53333333333333,
+      "extra_usd_per_1k": 0.23582
+    }
+  },
+  "declines": [
+    "Policy lookup"
+  ],
+  "decision": "HOLD"
+}
